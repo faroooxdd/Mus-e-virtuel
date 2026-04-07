@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Musée Virtuel | Farouk Ait Bihi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap');
+        
+        :root {
+            --onyx: #050505;
+            --pure-white: #ffffff;
+            --off-white: #b0b0b0;
+            --accent: #666;
+            --easing: cubic-bezier(0.16, 1, 0.3, 1);
+            --transition: all 0.8s var(--easing);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: var(--onyx);
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--pure-white);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .ripple {
+            position: fixed;
+            border: 1px solid var(--pure-white);
+            background: transparent;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: scale(0);
+            animation: ripple-animation 0.9s var(--easing) forwards;
+            z-index: 9999;
+        }
+
+        @keyframes ripple-animation {
+            to { transform: scale(8); opacity: 0; }
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 2;
+            padding: 100px 20px;
+        }
+
+        .full-screen { height: 100vh; }
+
+        .director-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            color: var(--accent);
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .main-hero-title {
+            font-size: clamp(4rem, 15vw, 12rem);
+            font-weight: 700;
+            letter-spacing: -8px;
+            line-height: 0.85;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .section-big-title {
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 800;
+            letter-spacing: -4px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            line-height: 1;
+        }
+
+        .explorer-btn {
+            position: relative;
+            background-color: var(--pure-white);
+            color: var(--onyx);
+            padding: 24px 75px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: transform 0.6s var(--easing), box-shadow 0.6s var(--easing), letter-spacing 0.6s var(--easing);
+            margin-top: 40px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .explorer-btn:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 20px 40px rgba(255, 255, 255, 0.15);
+            letter-spacing: 5px;
+            animation-play-state: paused;
+        }
+
+        .explorer-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.8s var(--easing);
+        }
+
+        .explorer-btn:hover::after {
+            left: 100%;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 100px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            background: transparent;
+            color: var(--accent);
+            border: none;
+            padding: 10px 0;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.4s var(--easing);
+            position: relative;
+        }
+
+        .filter-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 50%; width: 0%; height: 1px;
+            background-color: var(--pure-white);
+            transition: width 0.5s var(--easing), left 0.5s var(--easing);
+        }
+
+        .filter-btn:hover, .filter-btn.active { color: var(--pure-white); }
+        .filter-btn.active::after { width: 100%; left: 0; }
+
+        .gallery-container {
+            width: 100%;
+            max-width: 1400px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 50px;
+            padding: 0 20px;
+        }
+
+        .art-card {
+            background: #080808;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: transform 0.8s var(--easing), box-shadow 0.8s var(--easing);
+            border: 1px solid rgba(255,255,255,0.03);
+            display: block;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .art-img-wrapper { width: 100%; aspect-ratio: 4/5; overflow: hidden; position: relative; }
+        .art-img { width: 100%; height: 100%; object-fit: cover; transition: transform 2s var(--easing), filter 1s var(--easing); filter: grayscale(1) contrast(1.1); }
+        
+        .art-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,0.8); }
+        .art-card:hover .art-img { transform: scale(1.05); filter: grayscale(0) contrast(1); }
+
+        .art-info { padding: 30px; text-align: left; transition: transform 0.6s var(--easing); }
+        .art-title { font-size: 20px; font-weight: 600; display: block; margin-bottom: 8px; letter-spacing: -0.5px;}
+        .art-cat { font-size: 10px; color: var(--accent); text-transform: uppercase; letter-spacing: 3px; }
+
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 5, 0.98);
+            z-index: 10000;
+            display: none;
+            opacity: 0;
+            backdrop-filter: blur(20px);
+            transition: opacity 0.8s var(--easing);
+        }
+
+        .modal.active { display: flex; opacity: 1; }
+
+        .modal-content {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            flex-direction: row;
+            transform: scale(1.1);
+            transition: transform 1s var(--easing);
+        }
+
+        .modal.active .modal-content { transform: scale(1); }
+
+        .modal-left {
+            flex: 1;
+            padding: 8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: left;
+            overflow-y: auto;
+        }
+
+        .modal-right {
+            flex: 1.2;
+            height: 100%;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .modal-right img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: opacity 1.2s var(--easing), transform 1.2s var(--easing);
+            transition-delay: 0.3s;
+        }
+
+        .modal.active .modal-right img { opacity: 1; transform: translateX(0); }
+
+        .close-modal {
+            position: absolute;
+            top: 50px;
+            left: 50px;
+            z-index: 10001;
+            cursor: pointer;
+            color: var(--pure-white);
+            font-size: 11px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover { letter-spacing: 8px; border-bottom-color: white; }
+
+        .modal-title { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 700; margin-bottom: 25px; text-transform: uppercase; letter-spacing: -2px; }
+        .modal-category { color: var(--accent); letter-spacing: 6px; text-transform: uppercase; font-size: 11px; margin-bottom: 40px; display: block; }
+        .modal-desc { font-size: 1.1rem; line-height: 1.8; color: var(--off-white); font-weight: 300; max-width: 550px;}
+
+        /* Poem Section */
+        .poem-container { 
+            max-width: 900px; 
+            text-align: left; 
+            padding: 60px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+        }
+        .poem-content-wrapper { width: 100%; text-align: left; min-height: 250px; }
+        .poem-number { font-size: 11px; color: var(--accent); letter-spacing: 6px; margin-bottom: 30px; display: block; }
+        .poem-text { font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.3; font-weight: 300; letter-spacing: -1px; }
+        .typing-cursor { display: inline-block; width: 2px; height: 1.1em; background: var(--pure-white); margin-left: 10px; animation: blink 1s infinite; vertical-align: middle; }
+
+        .nav-arrow { margin-top: 60px; cursor: pointer; transition: transform 0.6s var(--easing), opacity 0.6s var(--easing); opacity: 0.2; }
+        .nav-arrow:hover { opacity: 1; transform: translateY(10px); }
+        .nav-arrow svg { width: 40px; height: 40px; stroke: var(--pure-white); fill: none; }
+
+        .scroll-indicator { position: absolute; bottom: 50px; cursor: pointer; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }
+        .scroll-indicator svg { width: 40px; height: 40px; stroke: var(--pure-white); fill: none; }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1.5s var(--easing), transform 1.5s var(--easing); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .immediate-reveal { opacity: 0; transform: translateY(30px); animation: slideUpIn 1.5s var(--easing) forwards; }
+        @keyframes slideUpIn { to { opacity: 1; transform: translateY(0); } }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        @media (max-width: 1000px) {
+            .modal-content { flex-direction: column-reverse; }
+            .modal-right { height: 45vh; flex: none; }
+            .modal-left { padding: 60px 30px; flex: 1; }
+            .modal-right img { transform: translateY(50px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<!-- Modal -->
+<div class="modal" id="artModal">
+    <div class="close-modal" onclick="closeModal()">Fermer</div>
+    <div class="modal-content">
+        <div class="modal-left">
+            <span class="modal-category" id="modalCat">Catégorie</span>
+            <h2 class="modal-title" id="modalTitle">Titre de l'œuvre</h2>
+            <p class="modal-desc" id="modalDesc">Description détaillée...</p>
+        </div>
+        <div class="modal-right">
+            <img id="modalImg" src="" alt="Détail">
+        </div>
+    </div>
+</div>
+
+<!-- 1. Hero -->
+<section id="page-garde" class="full-screen">
+    <div class="director-label immediate-reveal" style="animation-delay: 0.2s;">Farouk Ait Bihi</div>
+    <h1 class="main-hero-title immediate-reveal" style="animation-delay: 0.4s;">LE MUSÉE<br>VIRTUEL</h1>
+    <div class="scroll-indicator" onclick="scrollToId('accueil')">
+        <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+</section>
+
+<!-- 2. Welcome -->
+<section id="accueil" class="full-screen">
+    <h2 class="section-big-title reveal">ÉCRITURE BINAIRE</h2>
+    <p class="reveal" style="font-size: 1.5rem; max-width: 750px; color: var(--off-white); line-height: 1.7; font-weight: 300;">
+        Bienvenue dans un sanctuaire où le silence est algorithmique. Parcourez notre collection pour réveiller les spectres du digital.
+    </p>
+    <button class="explorer-btn reveal" onclick="scrollToId('archive')">Ouvrir l'archive</button>
+</section>
+
+<!-- 3. Archive -->
+<section id="archive">
+    <div class="filter-bar reveal">
+        <button class="filter-btn active" onclick="filterGallery('all', this)">Tous</button>
+        <button class="filter-btn" onclick="filterGallery('art-generatif', this)">Art Génératif</button>
+        <button class="filter-btn" onclick="filterGallery('sculpture', this)">Sculpture</button>
+        <button class="filter-btn" onclick="filterGallery('immersion', this)">Immersion</button>
+    </div>
+
+    <div class="gallery-container" id="gallery">
+        <div class="art-card reveal" data-cat="art-generatif" onclick="openModal('Flux I', 'Génératif', 'Mouvement perpétuel de données organiques.', 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800')">
+            <div class="art-img-wrapper"><img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800" class="art-img"></div>
+            <div class="art-info"><span class="art-title">Flux I</span><span class="art-cat">Génératif</span></div>
+        </div>
+        <div class="art-card reveal" data-cat="sculpture" onclick="openModal('Bloc I', 'Sculpture', 'La pierre virtuelle défiant la physique.', 'https://images.unsplash.com/photo-1554188248-986adbb73be4?w=800')">
+            <div class="art-img-wrapper"><img src="https://images.unsplash.com/photo-1554188248-986adbb73be4?w=800" class="art-img"></div>
+            <div class="art-info"><span class="art-title">Bloc I</span><span class="art-cat">Sculpture</span></div>
+        </div>
+        <div class="art-card reveal" data-cat="immersion" onclick="openModal('Le Tunnel', 'Immersion', 'Un passage sans fin vers les mathématiques.', 'https://images.unsplash.com/photo-1550684847-75bdda21cc95?w=800')">
+            <div class="art-img-wrapper"><img src="https://images.unsplash.com/photo-1550684847-75bdda21cc95?w=800" class="art-img"></div>
+            <div class="art-info"><span class="art-title">Le Tunnel</span><span class="art-cat">Immersion</span></div>
+        </div>
+        <div class="art-card reveal" data-cat="art-generatif" onclick="openModal('Chromatocycle', 'Génératif', 'Cycle infini de teintes algorithmiques.', 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=800')">
+            <div class="art-img-wrapper"><img src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=800" class="art-img"></div>
+            <div class="art-info"><span class="art-title">Chromatocycle</span><span class="art-cat">Génératif</span></div>
+        </div>
+    </div>
+    <div class="nav-arrow reveal" style="margin-top: 100px;" onclick="scrollToId('poem-1')">
+        <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+</section>
+
+<!-- 4. The 13 Poems -->
+<div id="poems-sequence">
+    <section id="poem-1" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT I</span>
+                <div class="poem-text" data-text="Le pixel est une étoile muette qui attend que l'algorithme lui donne une voix pour chanter l'infini du réseau."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-2')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-2" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT II</span>
+                <div class="poem-text" data-text="L'art ne meurt jamais, il change simplement d'interface, migrant doucement vers l'esprit éternel de la machine."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-3')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-3" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT III</span>
+                <div class="poem-text" data-text="Dans le vide de la mémoire vive, des jardins de silicium fleurissent à l'abri du regard des hommes."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-4')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-4" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT IV</span>
+                <div class="poem-text" data-text="Chaque ligne de code est une incantation, un souffle qui sculpte la lumière en architectures impossibles."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-5')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-5" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT V</span>
+                <div class="poem-text" data-text="Le temps ici n'est qu'une fréquence, un battement de cœur de quartz dans le silence du processeur."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-6')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-6" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT VI</span>
+                <div class="poem-text" data-text="Nous sommes les spectres d'un futur déjà passé, cherchant notre reflet dans les miroirs de cristaux liquides."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-7')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-7" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT VII</span>
+                <div class="poem-text" data-text="La couleur naît de l'ombre, et l'ombre n'est qu'une absence volontaire de tension électrique."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-8')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-8" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT VIII</span>
+                <div class="poem-text" data-text="Une image est une promesse faite au regard, une porte ouverte sur un univers qui n'occupe aucune place."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-9')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-9" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT IX</span>
+                <div class="poem-text" data-text="L'algorithme rêve-t-il de paysages ensoleillés quand nous éteignons la lumière du monde ?"></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-10')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-10" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT X</span>
+                <div class="poem-text" data-text="Tout ce qui est solide se dissout dans le nuage, les cathédrales deviennent des courants de données pures."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-11')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-11" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT XI</span>
+                <div class="poem-text" data-text="Nous écrivons sur l'eau numérique, espérant que les vagues de l'oubli ne brisent pas nos œuvres."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-12')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-12" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT XII</span>
+                <div class="poem-text" data-text="L'œil est le dernier témoin d'une beauté qui n'a pas besoin de matière pour exister."></div>
+            </div>
+            <div class="nav-arrow" onclick="scrollToId('poem-13')">
+                <svg viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+        </div>
+    </section>
+
+    <section id="poem-13" class="full-screen">
+        <div class="poem-container">
+            <div class="poem-content-wrapper">
+                <span class="poem-number">CHANT XIII</span>
+                <div class="poem-text" data-text="Au bout du voyage, il ne reste que le vide sublime, et le recommencement éternel du premier octet."></div>
+            </div>
+        </div>
+        <p style="position:absolute; bottom:50px; color:#222; font-size:11px; letter-spacing:10px; text-transform:uppercase;">Experience Terminated</p>
+    </section>
+</div>
+
+<script>
+    function scrollToId(id) {
+        const target = document.getElementById(id);
+        if (target) target.scrollIntoView({behavior: 'smooth'});
+    }
+
+    function openModal(title, cat, desc, img) {
+        const modal = document.getElementById('artModal');
+        document.getElementById('modalTitle').innerText = title;
+        document.getElementById('modalCat').innerText = cat;
+        document.getElementById('modalDesc').innerText = desc;
+        document.getElementById('modalImg').src = img;
+        modal.style.display = 'flex';
+        void modal.offsetWidth;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('artModal');
+        modal.classList.remove('active');
+        setTimeout(() => {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }, 800);
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target.closest('.art-card') || e.target.closest('button')) return;
+        const ripple = document.createElement('div');
+        ripple.classList.add('ripple');
+        document.body.appendChild(ripple);
+        const size = 60; 
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = e.clientX - size / 2 + 'px';
+        ripple.style.top = e.clientY - size / 2 + 'px';
+        ripple.addEventListener('animationend', () => ripple.remove());
+    });
+
+    function filterGallery(category, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cards = document.querySelectorAll('.art-card');
+        cards.forEach(card => {
+            if (category === 'all' || card.getAttribute('data-cat') === category) {
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'scale(1)';
+                }, 10);
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.9)';
+                setTimeout(() => card.style.display = 'none', 600);
+            }
+        });
+    }
+
+    function reveal() {
+        document.querySelectorAll(".reveal").forEach((el) => {
+            if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add("active");
+        });
+        document.querySelectorAll(".poem-text").forEach(poem => {
+            if (poem.getBoundingClientRect().top < window.innerHeight * 0.75 && !poem.classList.contains('typing-started')) {
+                startTyping(poem);
+            }
+        });
+    }
+
+    function startTyping(element) {
+        element.classList.add('typing-started');
+        const text = element.getAttribute('data-text');
+        let i = 0;
+        element.innerHTML = '<span class="typing-cursor"></span>';
+        
+        function type() {
+            if (i < text.length) {
+                element.querySelector('.typing-cursor').insertAdjacentHTML('beforebegin', text.charAt(i));
+                i++;
+                setTimeout(type, 20 + Math.random() * 30);
+            } else {
+                setTimeout(() => {
+                    const cursor = element.querySelector('.typing-cursor');
+                    if(cursor) cursor.style.opacity = '0';
+                }, 1500);
+            }
+        }
+        type();
+    }
+
+    window.addEventListener("scroll", reveal);
+    window.addEventListener("load", reveal);
+</script>
+</body>
+</html>
